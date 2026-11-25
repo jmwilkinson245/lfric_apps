@@ -17,10 +17,16 @@ module electric_main_diags_mod
 
   private
 
-  public :: initialise_main_diags_for_electric, output_main_diags_for_electric
+  public :: initialise_main_diags_for_electric, &
+            output_main_diags_for_electric,     &
+            initialise_conv_diags_for_electric, &
+            output_electric_conv_diagnostics
 
   logical( l_def ) :: gwp_flag, tiwp_flag, total_fr_flag,                    &
-                      fr1_mc_flag, fr2_mc_flag, storm_field_flag
+                      fr1_mc_flag, fr2_mc_flag, storm_field_flag,            &
+                      cg_flash_rate_flag, ic_flash_rate_flag, frac_cg_flag,  &
+                      num_cg_flashes_flag, num_ic_flashes_flag,              &
+                      num_flashes_flag
 
 contains
 
@@ -81,9 +87,14 @@ contains
     implicit none
 
     ! 2D fields to output as diagnostics
-    type( field_type ), intent(in) :: total_fr, cg_flash_rate, ic_flash_rate,  &
-                                      frac_cg, num_cg_flashes, num_ic_flashes, &
-                                      num_flashes, storm_field
+    type( field_type ), intent(inout) :: total_fr
+    type( field_type ), intent(inout) :: cg_flash_rate
+    type( field_type ), intent(inout) :: ic_flash_rate
+    type( field_type ), intent(inout) :: frac_cg
+    type( field_type ), intent(inout) :: num_cg_flashes
+    type( field_type ), intent(inout) :: num_ic_flashes
+    type( field_type ), intent(inout) :: num_flashes
+    type( field_type ), intent(inout) :: storm_field
 
     integer(tik) :: id
 

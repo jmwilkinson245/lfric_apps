@@ -19,13 +19,13 @@ module electric_conv_alg_mod
   ! xios output
   use io_config_mod,        only: write_diag, use_xios_io
   use electric_main_diags_mod,                                   &
-                            only: initialise_diags_for_electric, &
+                            only: initialise_conv_diags_for_electric, &
                                   output_electric_conv_diagnostics
 
   implicit none
 
   private
-  public :: conv_electric_main_alg
+  public :: electric_conv_alg
 
 contains
 
@@ -37,7 +37,7 @@ contains
   !> @param[in]     theta             Potential temperature in wtheta
   !> @param[in]     dt                The model timestep length (s)
   subroutine electric_conv_alg( config, surface_fields, convection_fields,     &
-                                theta, dt )
+                                electric_fields, theta, dt )
 
     use electric_conv_kernel_mod, only: electric_conv_kernel_type
     use sci_geometric_constants_mod,   only: get_latitude_fv, get_height_fv
@@ -74,6 +74,8 @@ contains
     type( field_type ) :: num_flashes ! Number of total flashes (IC +CG)
     type( field_type ) :: storm_field ! Binary flag for whether a storm is 
                                       ! defined [1/0]
+
+    integer(tik)  :: id
 
     !--------------------------------------------------------------------------
     ! End of declarations and start of the subroutine actually doing something

@@ -52,7 +52,7 @@ module fast_physics_alg_mod
   use cloud_config_mod,     only: scheme, scheme_pc2, cloud_call_b4_conv
   use microphysics_config_mod,                                                 &
                             only: l_mcr_precfrac, l_improve_precfrac_checks
-  use electric_config_mod,  only: electric_source, electric_source_convection
+  !use electric_config_mod,  only: electric_source, electric_source_convection
   use stochastic_physics_config_mod,                       &
                             only: blpert_type, blpert_type_off
   use planet_config_mod,    only: p_zero, cp, Rd
@@ -88,6 +88,8 @@ module fast_physics_alg_mod
   use pc2_conv_coupling_alg_mod, only: pc2_conv_coupling_alg
   ! Jules surface schemes
   use jules_extra_alg_mod, only: jules_extra_alg
+  ! Electric scheme
+  use electric_conv_alg_mod, only: electric_conv_alg
   ! Stochastic physics
   use stph_main_alg_mod, only: stph_main_alg
   use blpert_main_alg_mod, only: blpert_main_alg
@@ -124,6 +126,7 @@ contains
   !> @param[in,out] snow_fields         Fields for snow scheme
   !> @param[in,out] chemistry_fields    Fields for chemistry scheme
   !> @param[in,out] aerosol_fields      Fields for aerosol scheme
+  !> @param[in,out] electric_fields     Fields for the electrification scheme
   !> @param[in,out] stph_fields         Fields for stochastic physics scheme
   !> @param[in]     outer               Outer loop counter
   !> @param[in]     clock               The clock object
@@ -135,7 +138,8 @@ contains
                             microphysics_fields, orography_fields,              &
                             turbulence_fields, convection_fields, cloud_fields, &
                             surface_fields, soil_fields, snow_fields,           &
-                            chemistry_fields, aerosol_fields, stph_fields,      &
+                            chemistry_fields, aerosol_fields,                   &
+                            electric_fields, stph_fields,                       &
                             spt_spectral_coeffc, spt_spectral_coeffs,           &
                             spt_power_law,                                      &
                             skeb_spectral_coeffc, skeb_spectral_coeffs,         &
@@ -168,6 +172,7 @@ contains
     type( field_collection_type ), intent(inout) :: snow_fields
     type( field_collection_type ), intent(inout) :: chemistry_fields
     type( field_collection_type ), intent(inout) :: aerosol_fields
+    type( field_collection_type ), intent(inout) :: electric_fields
     type( field_collection_type ), intent(inout) :: stph_fields
 
     real(r_def), intent(inout) :: spt_spectral_coeffc(:)
@@ -218,6 +223,9 @@ contains
 
     type( field_type ), pointer :: departure_exner_wth
     type( field_type ), pointer :: precfrac => null()
+
+    integer ( i_def ) :: electric_source, electric_source_convection
+    ! JW Temporary above
 #endif
     type( field_type), pointer :: theta_star => null()
     type( field_type), pointer :: u_star => null()
@@ -250,6 +258,10 @@ contains
                 setval_X(u_latest, u_star) )
 
 #ifdef UM_PHYSICS
+
+    ! JW Temporary
+    electric_source = 1
+    electric_source_convection = 2
 
     if ( cv_scheme == cv_scheme_comorph ) then
       ! Initialise convective cloud fields to zero (both comorph and implicit

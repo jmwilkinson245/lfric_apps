@@ -158,9 +158,9 @@ module um_physics_init_mod
                                      l_cvdiag_ctop_qmax_in => l_cvdiag_ctop_qmax, &
                                      llcs_first_outer
 
-  use electric_config_mod,       only : electric_source,                     &
-                                        electric_source_convection,          &
-                                        electric_source_microphysics
+  !use electric_config_mod,       only : electric_source,                     &
+  !                                      electric_source_convection,          &
+  !                                      electric_source_microphysics
   
   use extrusion_config_mod,      only : domain_height, number_of_layers
 
@@ -440,7 +440,8 @@ contains
     use electric_inputs_mod, only: electric_method, no_lightning, em_mccaul, &
                                    em_price_rind,                            &
                                    k1, k2, gwp_thresh, tiwp_thresh,          &
-                                   storm_definition, graupel_and_ice
+                                   storm_definition, graupel_and_ice,        &
+                                   l_pr_update
     use fsd_parameters_mod, only: f_cons
     use glomap_clim_option_mod, only: i_glomap_clim_setup,                     &
                                       l_glomap_clim_aie2,                      &
@@ -530,6 +531,12 @@ contains
     logical(l_def) :: l_fix_ukca_hygroscopicities
     logical(l_def) :: l_dust_mp_ageing
     logical(l_def) :: dust_loaded = .false.
+
+    ! Temporary settings (JW)
+    integer(i_def) :: electric_source
+    integer(i_def), parameter :: electric_source_convection = 2
+    integer(i_def), parameter :: electric_source_microphysics = 1
+    ! End temporary settings (JW)
 
     ! ----------------------------------------------------------------
     ! UM aerosol scheme settings
@@ -1497,6 +1504,8 @@ contains
     !---------------------------------------------------------
 
     if ( electric == electric_um ) then
+
+      electric_source = electric_source_microphysics ! Temporary (JW)
 
       if ( electric_source == electric_source_microphysics ) then
         ! Turn on mcccaul lightning scheme
