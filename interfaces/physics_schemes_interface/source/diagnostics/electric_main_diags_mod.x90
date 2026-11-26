@@ -25,7 +25,6 @@ module electric_main_diags_mod
   logical( l_def ) :: gwp_flag, tiwp_flag, total_fr_flag,                    &
                       fr1_mc_flag, fr2_mc_flag, storm_field_flag,            &
                       cg_flash_rate_flag, ic_flash_rate_flag, frac_cg_flag,  &
-                      num_cg_flashes_flag, num_ic_flashes_flag,              &
                       num_flashes_flag
 
 contains
@@ -74,14 +73,10 @@ contains
   !> @param[inout] cg_flash_rate  Cloud-to-ground (CG) flash rate [s-1]
   !> @param[inout] ic_flash_rate  Intracloud (IC) flash rate [s-1]
   !> @param[inout] frac_cg        Fraction of cloud-to-ground strikes []
-  !> @param[inout] num_cg_flashes Number of cloud-to-ground flashes []
-  !> @param[inout] num_ic_flashes Number of intracloud flashes []
   !> @param[inout] num_flashes    Number of total flashes (IC + CG) []
   !> @param[inout] storm_field  Binary flag for whether a storm is defined [1/0]
   subroutine initialise_conv_diags_for_electric( total_fr, cg_flash_rate,      &
                                                  ic_flash_rate, frac_cg,       &
-                                                 num_cg_flashes,               &
-                                                 num_ic_flashes,               &
                                                  num_flashes, storm_field )
 
     implicit none
@@ -91,8 +86,6 @@ contains
     type( field_type ), intent(inout) :: cg_flash_rate
     type( field_type ), intent(inout) :: ic_flash_rate
     type( field_type ), intent(inout) :: frac_cg
-    type( field_type ), intent(inout) :: num_cg_flashes
-    type( field_type ), intent(inout) :: num_ic_flashes
     type( field_type ), intent(inout) :: num_flashes
     type( field_type ), intent(inout) :: storm_field
 
@@ -107,8 +100,6 @@ contains
     cg_flash_rate_flag  = init_diag(cg_flash_rate, 'electric__cg_flash_rate')
     ic_flash_rate_flag  = init_diag(ic_flash_rate, 'electric__ic_flash_rate')
     frac_cg_flag        = init_diag(frac_cg, 'electric__frac_cg')
-    num_cg_flashes_flag = init_diag(num_cg_flashes, 'electrc_num_cg_flashes')
-    num_ic_flashes_flag = init_diag(num_ic_flashes, 'electric__num_ic_flashes')
     num_flashes_flag    = init_diag(num_flashes, &
                                     'electric__num_lightning_flashes')
     storm_field_flag    = init_diag(storm_field, &
@@ -170,21 +161,18 @@ contains
   !> @param[inout] cg_flash_rate  Cloud-to-ground (CG) flash rate [s-1]
   !> @param[inout] ic_flash_rate  Intracloud (IC) flash rate [s-1]
   !> @param[inout] frac_cg        Fraction of cloud-to-ground strikes []
-  !> @param[inout] num_cg_flashes Number of cloud-to-ground flashes []
-  !> @param[inout] num_ic_flashes Number of intracloud flashes []
   !> @param[inout] num_flashes    Number of total flashes (IC + CG) []
   !> @param[inout] storm_field  Binary flag for whether a storm is defined [1/0]
   subroutine output_electric_conv_diagnostics(total_fr, cg_flash_rate,        &
                                              ic_flash_rate, frac_cg,          &
-                                             num_cg_flashes, num_ic_flashes,  &
                                              num_flashes, storm_field )
 
     implicit none
 
     ! 2D fields to output as diagnostics
     type( field_type ), intent(in) :: total_fr, cg_flash_rate,                &
-                                      ic_flash_rate, frac_cg, num_cg_flashes, &
-                                      num_ic_flashes, num_flashes, storm_field
+                                      ic_flash_rate, frac_cg, num_flashes,    &
+                                      storm_field
 
     integer(tik)                   :: id
 
@@ -198,8 +186,6 @@ contains
     if (cg_flash_rate_flag) call cg_flash_rate%write_field()
     if (ic_flash_rate_flag) call ic_flash_rate%write_field()
     if (frac_cg_flag) call frac_cg%write_field()
-    if (num_cg_flashes_flag) call num_cg_flashes%write_field()
-    if (num_ic_flashes_flag) call num_ic_flashes%write_field()
     if (num_flashes_flag) call num_flashes%write_field()
     if (storm_field_flag) call storm_field%write_field()
 

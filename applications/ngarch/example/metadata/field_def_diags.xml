@@ -446,6 +446,11 @@
   <field id="electric__graupel_flux_flash_rate" name="graupel_flux_flash_rate" long_name="lightning_flash_rate_due_to_upward_graupel_flux" unit="s-1" domain_ref="face" />
   <field id="electric__total_column_ice_flash_rate" name="total_column_ice_flash_rate" long_name="lightning_flash_rate_due_to_total_ice_in_column" unit="s-1" domain_ref="face" />
   <field id="electric__storm_field_indicator" name="storm_field" long_name="storm_field_indicator" unit="1" domain_ref="face" />
+  <field id="electric__cg_flash_rate" name="cg_flash_rate" long_name = "cloud_to_ground_lightning_flash_rate" unit="s-1" domain_ref="face" />
+  <field id="electric__ic_flash_rate" name="ic_flash_rate" long_name = "intracloud_lightning_flash_rate" unit="s-1" domain_ref="face" />
+  <field id="electric__frac_cg" name="frac_cg" long_name = "cloud_to_ground_lightning_fraction" unit="1" domain_ref="face" />
+  <field id="electric__num_cg_flashes" name="num_cg_flashes" long_name = "number_of_cloud_to_ground_lightning_flashes" unit="1" domain_ref="face"> $DT * </field>
+  <field id="electric__num_ic_flashes" name="num_ic_flashes" long_name = "number_of_intracloud_lightning_flashes" unit="1" domain_ref="face"> $DT * </field>
   <!-- spectral GWD diagnostics -->
   <field id="spectral_gwd__dtheta_spectral_gwd" name="dtheta_spectral_gwd" long_name="spectral_gravity_wave_drag_theta_increment" unit="K" grid_ref="full_level_face_grid" />
   <field id="spectral_gwd__dtemp_spectral_gwd" name="dtemp_spectral_gwd" long_name="spectral_gravity_wave_drag_T_increment" unit="K" grid_ref="full_level_face_grid" />

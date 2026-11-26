@@ -28,7 +28,7 @@ private
 
 type, public, extends(kernel_type) :: electric_conv_kernel_type
   private
-  type(arg_type) :: meta_args(15) = (/                                         &
+  type(arg_type) :: meta_args(13) = (/                                         &
        arg_type(GH_FIELD,  GH_REAL, GH_READ,  W3),                             & ! height_w3
        arg_type(GH_FIELD,  GH_REAL, GH_READ,  WTHETA),                         & ! height_wth
        arg_type(GH_FIELD,  GH_REAL, GH_READ,  ANY_DISCONTINUOUS_SPACE_1),      & ! latitude
@@ -40,8 +40,6 @@ type, public, extends(kernel_type) :: electric_conv_kernel_type
        arg_type(GH_FIELD,  GH_REAL, GH_WRITE, ANY_DISCONTINUOUS_SPACE_1),      & ! cg_flash_rate
        arg_type(GH_FIELD,  GH_REAL, GH_WRITE, ANY_DISCONTINUOUS_SPACE_1),      & ! ic_flash_rate
        arg_type(GH_FIELD,  GH_REAL, GH_WRITE, ANY_DISCONTINUOUS_SPACE_1),      & ! frac_cg
-       arg_type(GH_FIELD,  GH_REAL, GH_WRITE, ANY_DISCONTINUOUS_SPACE_1),      & ! num_cg_flashes
-       arg_type(GH_FIELD,  GH_REAL, GH_WRITE, ANY_DISCONTINUOUS_SPACE_1),      & ! num_ic_flashes
        arg_type(GH_FIELD,  GH_REAL, GH_WRITE, ANY_DISCONTINUOUS_SPACE_1),      & ! tot_flashes
        arg_type(GH_FIELD,  GH_REAL, GH_WRITE, ANY_DISCONTINUOUS_SPACE_1)       & ! storm_field
        /)
@@ -70,9 +68,6 @@ contains
 !> @param[in,out] ic_flash_rate    Intracloud flash rate (s-1)
 !> @param[in,out] frac_cg          Fraction of flashes which are
 !!                                 cloud-to-ground
-!> @param[in,out] num_cg_flashes   Number of cloud-to-ground flashes this
-!!                                 timestep
-!> @param[in,out] num_ic_flashes   Number of intracloud flashes this timestep
 !> @param[in,out] tot_flashes      Total number of flashes this timestep
 !> @param[in,out] storm_field      Flag (1/0) to indicate whether a grid column
 !!                                 contains a thunderstorm
@@ -103,8 +98,8 @@ subroutine electric_conv_code(nlayers, height_w3, height_wth,                  &
                               latitude, cv_base, cv_top,                       &
                               tile_fraction, dt,                               &
                               tot_flash_rate, cg_flash_rate,                   &
-                              ic_flash_rate, frac_cg, num_cg_flashes,          &
-                              num_ic_flashes, tot_flashes, storm_field,        &
+                              ic_flash_rate, frac_cg, tot_flashes,             &
+                              storm_field,                                     &
                               ndf_w3, undf_w3, map_w3,                         &
                               ndf_wth, undf_wth, map_wth,                      &
                               ndf_2d, undf_2d, map_2d,                         &
@@ -144,8 +139,6 @@ subroutine electric_conv_code(nlayers, height_w3, height_wth,                  &
     real(kind=r_def), intent(inout), dimension(undf_2d) :: cg_flash_rate
     real(kind=r_def), intent(inout), dimension(undf_2d) :: ic_flash_rate
     real(kind=r_def), intent(inout), dimension(undf_2d) :: frac_cg
-    real(kind=r_def), intent(inout), dimension(undf_2d) :: num_cg_flashes
-    real(kind=r_def), intent(inout), dimension(undf_2d) :: num_ic_flashes
     real(kind=r_def), intent(inout), dimension(undf_2d) :: tot_flashes
     real(kind=r_def), intent(inout), dimension(undf_2d) :: storm_field
 
@@ -161,10 +154,9 @@ subroutine electric_conv_code(nlayers, height_w3, height_wth,                  &
 
     real(r_um), dimension(1,1) :: latitude_work, cos_theta_latitude
     real(r_um), dimension(1,1) :: tot_fr_work, cg_fr_work, ic_fr_work
-    real(r_um), dimension(1,1) :: frac_cg_work
+    real(r_um), dimension(1,1) :: frac_cg_work, num_fl_work
 
     real(r_um) :: flandg
-    real(r_um) :: num_cg, num_ic
 
     integer(i_um) :: k, n
 
@@ -203,8 +195,7 @@ subroutine electric_conv_code(nlayers, height_w3, height_wth,                  &
                              frac_cg_work, storm_field_work )
 
     ! Number of flashes in this timestep
-    num_cg = cg_fr_work(1,1) * real(dt, r_um)
-    num_ic = ic_fr_work(1,1) * real(dt, r_um)
+    num_fl_work(1,1) = ( cg_fr_work(1,1) + ic_fr_work(1,1) ) * real(dt, r_um)
 
     !--------------------------------------------------
     ! Pass the results back to the algorithm layer
@@ -213,9 +204,7 @@ subroutine electric_conv_code(nlayers, height_w3, height_wth,                  &
     cg_flash_rate(map_2d(1))  = real(cg_fr_work(1,1), r_def)
     ic_flash_rate(map_2d(1))  = real(ic_fr_work(1,1), r_def)
     frac_cg(map_2d(1))        = real(frac_cg_work(1,1), r_def)
-    num_cg_flashes(map_2d(1)) = real(num_cg, r_def)
-    num_ic_flashes(map_2d(1)) = real(num_ic, r_def)
-    tot_flashes(map_2d(1))    = real(num_cg + num_ic, r_def)
+    tot_flashes(map_2d(1))    = real(num_fl_work(1,1), r_def)
 
     ! Convert storm field from logical to real type
     if (storm_field_work(1,1)) then
