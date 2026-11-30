@@ -445,7 +445,7 @@ contains
 
 #ifdef UM_PHYSICS
 
-    electric_source = 1
+    electric_source = 2
     electric_source_microphysics = 1
 
     if ( microphysics == microphysics_um .or. &

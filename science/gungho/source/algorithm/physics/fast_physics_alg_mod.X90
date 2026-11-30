@@ -260,7 +260,7 @@ contains
 #ifdef UM_PHYSICS
 
     ! JW Temporary
-    electric_source = 1
+    electric_source = 2
     electric_source_convection = 2
 
     if ( cv_scheme == cv_scheme_comorph ) then
